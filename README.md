@@ -2,7 +2,7 @@
 
  This is my Tata Play custmer churn prediction project. The main idea is simple: look at past customer data up to **March 31, 2026**, and predict which customers might stop using Tata Play ("churn") in April 2026 so the business can step in early.
 
-To keep things organized and honest (no peeking at future data!), I split the project into **Part A**, **Part B**,**part C** and**part D**.
+To keep things organized and honest (no peeking at future data!), I split the project into **Part A** and **Part B**.
 
 
 
@@ -81,7 +81,7 @@ Knowing *who* might leave is helpful, but businesses also need to know *how much
   - **Validation MAE:** `INR 20.34` (`RMSE = INR 24.90`)
 
   - **Test MAE:** `INR 19.50` (`RMSE = INR 24.24`)
-  
+
 - **Expected revenue at risk (`expected_revenue_at_risk_inr`):** Calculated as `p_churn * pred_next_spend_inr` and saved in sorted rank order (`risk_rank = 1` highest) in `data/processed/revenue_at_risk.csv`. For example, `TP00915` ranks #1 with an expected revenue at risk of roughly **INR 1,203.73**.
 
 ---
