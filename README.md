@@ -4,7 +4,10 @@
 
 To keep things organized and honest (no peeking at future data!), I split the project into **Part A** and **Part B**.
 
----
+
+
+--
+------
 
 ## Part A: Data Auditing, Cleaning & SQLite Database
 
