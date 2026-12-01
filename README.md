@@ -67,6 +67,59 @@ Missing a customer who is about to leave costs **INR 1,200**, while giving a ret
 - `requirements.txt` — Lists the Python libraries needed to run the project.
 
 ---
+---
+
+## Part C: Customer Segments, Spend Forecast & Revenue at Risk
+
+Knowing *who* might leave is helpful, but businesses also need to know *how much recharge money* is at risk and *which types of subscribers* look similar. In **Part C**, I grouped subscribers into clusters, predicted next-cycle recharge spend in INR, and ranked subscribers by expected revenue at risk.
+
+### What Part C Does
+- **4 subscriber segments (`k=4` K-Means):** Groups subscribers by usage, tenure, and recharge behavior so we can tell higher-risk cohorts (such as Segment 0) apart from higher-value/higher-spend cohorts (such as Segment 2).
+
+- **Next-cycle spend model (`Ridge` regression):** Predicts next-cycle recharge spend (`pred_next_spend_inr`) in Indian Rupees (`INR`).
+
+  - **Validation MAE:** `INR 20.34` (`RMSE = INR 24.90`)
+
+  - **Test MAE:** `INR 19.50` (`RMSE = INR 24.24`)
+  
+- **Expected revenue at risk (`expected_revenue_at_risk_inr`):** Calculated as `p_churn * pred_next_spend_inr` and saved in sorted rank order (`risk_rank = 1` highest) in `data/processed/revenue_at_risk.csv`. For example, `TP00915` ranks #1 with an expected revenue at risk of roughly **INR 1,203.73**.
+
+---
+
+## Part D: Support Copilot, Policy Lookup & Pydantic v2 Validation
+
+In **Part D**, I built a lightweight, eco-friendly retention copilot (`support_copilot.py`) that focuses outreach on the top high-risk subscribers rather than wasting effort or compute across every single account.
+
+### How Part D Works
+1. **Reads the ranked risk table once:** Loads `data/processed/revenue_at_risk.csv` and selects the top `5` highest revenue-at-risk subscribers (`TP00915`, `TP00770`, `TP00198`, `TP00085`, and `TP00778`).
+2. **Retrieves matching support & retention policies:** Matches each subscriber's risk level, support call count, recharge history, and plan/viewing profile against retention policy rules.
+3. **Calls `mock_llm.py` safely:** Uses `mock_llm.py` without editing it, with a clean fallback note if a helper is unavailable.
+4. **Validates structure with Pydantic v2:** Every retention brief is checked against a strict `RetentionBrief` Pydantic v2 model (checking field types, ranges, risk tiers, non-empty talking points/policies, and clean text) before saving to `data/processed/retention_briefs.json`.
+
+All top `5` subscribers in the current run are flagged `[HIGH]` risk with `escalation_required = True` so support agents can resolve service/closure issues first and align plans with actual viewing habits.
+
+---
+
+## Project Files & Folders
+
+- `generate_data.py` — Generates the raw CSV files in `data/raw/` (kept untouched).
+- `mock_llm.py` and `Bot/` — Support copilot helper and bot resources (kept untouched).
+- `pipeln/Audit_.py` — Audits raw CSV files for data quality problems (Part A).
+- `pipeln/build_db.py` — Cleans raw data and creates `data/tataplay.db` (Part A).
+- `sql/queries.sql` — SQL queries used to inspect churn and usage patterns (Part A).
+- `prepare_features.py` — Builds pre-cutoff features and removes leaky columns (Part B).
+- `spliting_data.py` — Splits data into train, validation, and 20% test sets (Part B).
+- `train_models.py` — Trains Logistic Regression, Random Forest, and Gradient Boosting models (Part B).
+- `tune_threshold.py` — Tunes classification thresholds on validation data using business cost (Part B).
+- `evaluate_test.py` — Evaluates the final model once on the held-out test set (Part B).
+- `revenuerisk_.py` — Runs `k=4` K-Means clustering, `Ridge` spend prediction, and saves `data/processed/revenue_at_risk.csv` (Part C).
+- `support_copilot.py` — Retrieves policies, queries `mock_llm.py`, validates briefs with Pydantic v2, and saves `data/processed/retention_briefs.json` (Part D).
+- `data/processed/revenue_at_risk.csv` — Ranked subscribers with churn probability, predicted spend, and expected revenue at risk (Part C).
+- `data/processed/retention_briefs.json` — Pydantic-validated retention briefs for the top 5 high-risk subscribers (Part D).
+- `models/` — Saved trained model artifacts (`.joblib`).
+- `requirements.txt` — Python packages required for the project.
+
+---
 
 ## How to Run This Project
 
