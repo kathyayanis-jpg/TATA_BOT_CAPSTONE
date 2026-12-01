@@ -1,6 +1,6 @@
-# Tata Play Churn Prediction Capstone
+# Tata Play capstone project
 
-Hey! This is my Tata Play customer churn prediction project. The main idea is simple: look at past customer data up to **March 31, 2026**, and predict which customers might stop using Tata Play ("churn") in April 2026 so the business can step in early.
+ This is my Tata Play custmer churn prediction project. The main idea is simple: look at past customer data up to **March 31, 2026**, and predict which customers might stop using Tata Play ("churn") in April 2026 so the business can step in early.
 
 To keep things organized and honest (no peeking at future data!), I split the project into **Part A** and **Part B**.
 
